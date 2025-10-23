@@ -1,0 +1,48 @@
+{
+  "$schema": "https://www.krakend.io/schema/v3.json",
+  "version": 3,
+  "extra_config": {
+    "github_com/devopsfaith/krakend-gologging": {
+      "level": "INFO",
+      "prefix": "[KRAKEND]",
+      "syslog": false,
+      "stdout": true
+    }
+  },
+  "timeout": "3000ms",
+  "cache_ttl": "300s",
+  "name": "backend-challenge-gateway",
+  "port": 8080,
+  "endpoints": [
+    {
+      "endpoint": "/public-api/users",
+      "method": "POST",
+      "backend": [
+        {
+          "host": ["http://user-service:8081"],
+          "url_pattern": "/users"
+        }
+      ]
+    },
+    {
+      "endpoint": "/public-api/listings",
+      "method": "GET",
+      "backend": [
+        {
+          "host": ["http://listing-service:6000"],
+          "url_pattern": "/listings"
+        }
+      ]
+    },
+    {
+      "endpoint": "/public-api/listings",
+      "method": "POST",
+      "backend": [
+        {
+          "host": ["http://listing-service:6000"],
+          "url_pattern": "/listings"
+        }
+      ]
+    }
+  ]
+}

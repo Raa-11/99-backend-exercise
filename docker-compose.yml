@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: userdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+  user-service:
+    build: ./user-service
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DBNAME: userdb
+      POSTGRES_SSL_MODE: disable
+      POSTGRES_CONN_IDLE: 5
+      POSTGRES_CONN_MAX: 20
+      POSTGRES_CONN_LIFETIME: 300
+      APP_PORT: 8081
+      APP_HOSTNAME: 0.0.0.0
+    depends_on:
+      - postgres
+    ports:
+      - "8081:8081"
+
+  listing-service:
+    build: ./listing-service
+    ports:
+      - "6000:6000"
+
+  krakend:
+    image: devopsfaith/krakend
+    volumes:
+      - ./krakend/krakend.json:/etc/krakend/krakend.json
+    ports:
+      - "8080:8080"
+    depends_on:
+      - user-service
+      - listing-service
+
+volumes:
+  pgdata:
